@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fff0f5"><title>یه آزمون کوچولو ✨</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 15% 10%,#ffe1ec,transparent 30%),radial-gradient(circle at 90% 85%,#ffe8d9,transparent 30%),#fff8f8;color:#49323d;font-family:Vazirmatn,Tahoma,sans-serif}
+.card{width:min(100%,520px);padding:clamp(22px,5vw,38px);text-align:center;background:#ffffffed;border:1px solid #f7dce6;border-radius:28px;box-shadow:0 18px 55px #a83d6817}
+h1{font-size:clamp(27px,6vw,35px);color:#9e4268;margin:8px 0}.sub{color:#8a6c79;line-height:2;font-size:15px;margin:12px auto 22px;max-width:380px}
+.emoji{font-size:29px;letter-spacing:7px;margin:16px 0}.primary{border:0;border-radius:16px;padding:13px 27px;background:linear-gradient(135deg,#ed9ab8,#d96f99);color:white;font:700 15px Vazirmatn;cursor:pointer}
+.option{width:100%;display:block;text-align:right;padding:14px 16px;margin:10px 0;border:1.5px solid #f2d8e2;border-radius:16px;background:#fff9fb;color:#674655;font:500 15px Vazirmatn;cursor:pointer}
+.option.selected{border-color:#d96f99;background:#ffedf3;box-shadow:0 0 0 3px #f8d5e2}
+.progress{height:7px;background:#f8e6ed;border-radius:10px;overflow:hidden;margin:18px 0}.bar{height:100%;background:#df83a5;width:0;transition:.2s}
+.meta{display:flex;justify-content:space-between;color:#a27c8c;font-size:12px}.hidden{display:none!important}.note{font-size:12px;line-height:1.8;color:#a17e8e;margin-top:20px}
+</style></head>
+<body><main class="card">
+<section id="intro"><div class="emoji">✦ ✿ ✦</div><div style="color:#b66b87;font-size:13px">یک آزمون کوتاه و سرگرم‌کننده</div><h1>یه کم از سلیقه‌ات بگو!</h1>
+<p class="sub">۴ سؤال کوتاه داریم؛ زیاد فکر نکن و همونی رو انتخاب کن که اول از همه به دلت می‌شینه.</p>
+<button class="primary" id="start">شروع کنیم</button>
+<p class="note">پاسخ‌ها و نتیجه‌ی این آزمون برای سازنده‌ی آزمون هم ثبت می‌شود.</p></section>
+<section id="quiz" class="hidden"><div class="meta"><span id="step">سؤال ۱ از ۴</span><span>✦</span></div><div class="progress"><div class="bar" id="bar"></div></div>
+<h2 id="question" style="font-size:21px;line-height:1.8;margin:24px 0 14px"></h2><div id="options"></div><button class="primary" id="next" disabled>بعدی</button></section>
+<section id="done" class="hidden"><div class="emoji">🌸</div><h1>ممنون از وقتی که گذاشتی!</h1><p class="sub">پاسخ‌هات ثبت شد. می‌تونی صفحه رو ببندی. ✨</p></section>
+<section id="error" class="hidden"><div class="emoji">💗</div><h1>اوه، مشکلی پیش اومد</h1><p class="sub">ارسال پاسخ‌ها انجام نشد. لطفاً دوباره امتحان کن.</p><button class="primary" id="retry">تلاش دوباره</button></section>
+</main>
+<script>
+const qs=[
+{q:"وقتی یه روز کاملاً آزاد داری، کدوم برنامه بیشتر بهت می‌چسبه؟",a:["یه گشت‌وگذار خودجوش و پرهیجان","یه کافه‌ی دنج و چند ساعت آرامش","فیلم خوب و یه شب راحت تو خونه","قدم‌زدن و کشف یه جای قشنگ"]},
+{q:"کدوم توصیف بیشتر شبیه حال‌وهوای توئه؟",a:["گرم و صمیمی، ولی کمی غیرقابل‌پیش‌بینی","آروم، خوش‌سلیقه و جزئیات‌دوست","پرشور، جدی و بااعتمادبه‌نفس","لطیف، اجتماعی و خوش‌انرژی"]},
+{q:"برای هدیه گرفتن کدوم مدل رو بیشتر دوست داری؟",a:["یه چیز خاص که قبلاً امتحانش نکردم","یه چیز خوش‌ساخت و کلاسیک","یه انتخاب لوکس و چشمگیر","یه چیز ظریف و بانمک"]},
+{q:"اگه قرار باشه یه حال خوب کوچیک برای خودت بسازی، کدوم رو انتخاب می‌کنی؟",a:["یه تجربه‌ی تازه و متفاوت","یه روتین گرم و آرامش‌بخش","یه چیز دلچسب و حسابی","یه لحظه‌ی سبک و شیرین"]}];
+let i=0,chosen=[],pick=-1;
+const $=x=>document.getElementById(x);
+function show(id){["intro","quiz","done","error"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function draw(){pick=-1;$("next").disabled=true;$("step").textContent=`سؤال ${i+1} از ۴`;$("bar").style.width=`${i*25}%`;$("question").textContent=qs[i].q;$("options").innerHTML="";
+qs[i].a.forEach((t,n)=>{let b=document.createElement("button");b.className="option";b.textContent=t;b.onclick=()=>{pick=n;[...$("options").children].forEach((el,k)=>el.classList.toggle("selected",k===n));$("next").disabled=false};$("options").appendChild(b)})}
+async function send(){show("error");try{const r=await fetch("/api/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({answers:chosen})});if(!r.ok)throw new Error();show("done")}catch(e){show("error")}}
+$("start").onclick=()=>{i=0;chosen=[];show("quiz");draw()};
+$("next").onclick=()=>{if(pick<0)return;chosen.push(pick);if(i<3){i++;draw()}else send()};
+$("retry").onclick=()=>{i=0;chosen=[];show("quiz");draw()};
+</script></body></html>
