@@ -355,3 +355,11 @@
 - [x] بررسی مجوزها و داده‌ها: `calendar_events_visible` با `security_invoker=true` است؛ تعداد رویدادهای سورپرایزی با location غیرNULL در جدول اصلی صفر است؛ جدول مکان مخفی فقط policy مالک دارد؛ `anon_can_confirm=false`.
 - [x] Edge Function نسخهٔ ۱۰۰ فعال و HTML آن همگام است.
 - [ ] آزمون عملی با دو حساب و فراخوانی مستقیم REST برای اطمینان از عدم افشای مکان مخفی.
+
+
+### آزمون واقعی trigger مکان مخفی و جلوگیری از تأیید جعلی
+- [x] اجرای تست SQL موقت با یک عضو موجود: INSERT رویداد سورپرایزی، بررسی انتقال مکان به `calendar_event_secret_locations` و NULL بودن `calendar_events.location`، سپس DELETE و بررسی پاک‌سازی رکورد مخفی؛ تست بدون باقی‌گذاشتن دادهٔ آزمایشی موفق شد.
+- [x] محدودکردن INSERT رویداد تقویم به ستون‌های لازم؛ `confirmed_by` نه در INSERT و نه در UPDATE برای authenticated مجاز نیست و فقط RPC امن آن را تغییر می‌دهد.
+- [x] محدودکردن INSERT جلسهٔ Date Planner به status=`open` و خالی بودن selected_option/calendar_event.
+- [x] افزودن هفت index برای foreign keyهای جدید Date Planner؛ هشدارهای FK بدون index برای این جدول‌ها برطرف شد.
+- [ ] آزمون REST واقعی با دو حساب برای مکان مخفی، تأیید تقویم و Date Planner.
