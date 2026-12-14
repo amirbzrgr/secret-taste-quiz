@@ -41,11 +41,18 @@ try {
       })
     );
 
+    await page.route("https://jvanpntqxwhhqbxqlxjf.supabase.co/functions/v1/dimi-land-web/entry/status", route =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ setup_required: true })
+      })
+    );
+
     await page.goto("http://127.0.0.1:3000", { waitUntil: "domcontentloaded" });
     await page.locator("#auth").waitFor({ state: "visible" });
-    await page.locator("#username").waitFor({ state: "visible" });
-    await page.locator("#password").waitFor({ state: "visible" });
-    await page.locator("#loginBtn").waitFor({ state: "visible" });
+    await page.locator("#chooseAmir").waitFor({ state: "visible" });
+    await page.locator("#chooseDiana").waitFor({ state: "visible" });
 
     const metrics = await page.evaluate(() => {
       const box = document.querySelector(".authbox").getBoundingClientRect();
@@ -61,6 +68,16 @@ try {
     if (metrics.document > width + 1 || metrics.boxLeft < -1 || metrics.boxRight > width + 1) {
       failures.push(`width ${width}: horizontal overflow ${JSON.stringify(metrics)}`);
     }
+
+    await page.locator("#chooseAmir").click();
+    await page.locator("#entryQuestion").waitFor({ state: "visible" });
+    const amirQuestion = await page.locator("#entryQuestion").textContent();
+    if (!amirQuestion?.includes("جمله")) failures.push(`width ${width}: Amir gate question missing`);
+    await page.locator("#entryBack").click();
+    await page.locator("#chooseDiana").click();
+    await page.locator("#entryQuestion").waitFor({ state: "visible" });
+    const dianaQuestion = await page.locator("#entryQuestion").textContent();
+    if (!dianaQuestion?.includes("امیر")) failures.push(`width ${width}: Diana gate question missing`);
 
     await page.close();
   }
