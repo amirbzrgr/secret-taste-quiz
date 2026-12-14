@@ -208,3 +208,9 @@
 - [x] policy قبلی RLS فقط نقش member را بررسی می‌کرد، اما مجوز UPDATE جدول می‌توانست ستون‌های هویتی فضا را هم شامل شود؛ مجوز UPDATE جدول لغو و فقط ستون‌های متن خوشامد، یادداشت خانه، رنگ‌ها، فونت و بنر به authenticated داده شد.
 - [x] بررسی `has_column_privilege` تأیید کرد ویرایش محتوای مجاز true و ویرایش `created_by`، `id` و `created_at` false است.
 - [x] migration: `restrict_shared_space_content_update_columns`.
+
+
+### قفل‌کردن مالکیت و محدودهٔ سورپرایز
+- [x] trigger مشترک جلوگیری از تغییر `owner_id`، `scope` و `space_id` روی جدول `surprises` نیز فعال شد؛ مالک سورپرایز نمی‌تواند پس از ایجاد، مورد مشترک را با تغییر scope از کنترل دسترسی خارج کند.
+- [x] تست تراکنشی تغییر shared به private با نتیجهٔ مسدودشدن توسط trigger موفق بود؛ دادهٔ آزمایشی rollback شد.
+- [x] migration: `prevent_surprise_scope_reassignment`.
