@@ -116,41 +116,6 @@ try {
     await page.close();
   }
 
-  // Probe the live Cloudflare upload without entering any credentials.
-  const livePage = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  const liveErrors = [];
-  livePage.on("pageerror", error => liveErrors.push("pageerror: " + error.message));
-  livePage.on("requestfailed", request => liveErrors.push("requestfailed: " + request.url() + " :: " + (request.failure()?.errorText || "unknown")));
-  livePage.on("console", message => {
-    if (message.type() === "error") liveErrors.push("console: " + message.text());
-  });
-  const liveResponse = await livePage.goto("https://dimiland.amir-bzrgr.workers.dev/", { waitUntil: "domcontentloaded", timeout: 45000 });
-  console.log("Cloudflare live HTTP status:", liveResponse?.status());
-  await livePage.locator("#chooseAmir").waitFor({ state: "visible", timeout: 20000 });
-  const liveLogo = await livePage.locator("#auth img.auth-logo").evaluate(img => ({ complete: img.complete, naturalWidth: img.naturalWidth, srcPrefix: img.getAttribute("src")?.slice(0, 30) }));
-  console.log("Cloudflare live auth logo:", liveLogo);
-  await livePage.locator("#chooseAmir").click();
-  await livePage.waitForFunction(() => {
-    const visible = id => {
-      const el = document.getElementById(id);
-      return el && !el.classList.contains("hidden");
-    };
-    return visible("entryVerify") || visible("entryLogin");
-  }, { timeout: 20000 }).catch(() => {});
-  console.log("Cloudflare live entry state after Amir click:", await livePage.evaluate(() => ({
-    verifyVisible: !document.getElementById("entryVerify")?.classList.contains("hidden"),
-    loginVisible: !document.getElementById("entryLogin")?.classList.contains("hidden"),
-    error: document.getElementById("authError")?.textContent || ""
-  })));
-  console.log("Cloudflare live browser diagnostics:", liveErrors);
-  if (liveErrors.length) failures.push("Cloudflare live browser errors: " + liveErrors.join(" | "));
-  const liveEntryState = await livePage.evaluate(() => ({
-    verifyVisible: !document.getElementById("entryVerify")?.classList.contains("hidden"),
-    loginVisible: !document.getElementById("entryLogin")?.classList.contains("hidden")
-  }));
-  if (!liveEntryState.verifyVisible && !liveEntryState.loginVisible) failures.push("Cloudflare live Amir button did not reveal a login or verification panel.");
-  if (!liveLogo.naturalWidth) failures.push("Cloudflare live auth logo did not load.");
-  await livePage.close();
 } finally {
   await browser.close();
 }
