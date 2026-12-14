@@ -22,3 +22,18 @@ jobs:
           node-version: 22
       - name: Validate inline JavaScript and public HTML
         run: node scripts/validate-html.mjs
+      - name: Install browser smoke-test dependencies
+        run: npm install --no-save --package-lock=false express playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start static site
+        run: |
+          node server.js > /tmp/dimi-server.log 2>&1 &
+          for i in {1..30}; do
+            if curl --silent --fail http://127.0.0.1:3000/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/dimi-server.log
+          exit 1
+      - name: Test login layout at mobile, tablet and desktop widths
+        run: node scripts/smoke-browser.mjs
