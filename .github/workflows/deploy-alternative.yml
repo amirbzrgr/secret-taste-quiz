@@ -11,6 +11,7 @@ on:
           - vercel
           - surge
           - cloudflare-pages
+          - render
 
 permissions:
   contents: read
@@ -72,3 +73,15 @@ jobs:
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID" && test -n "$CLOUDFLARE_PAGES_PROJECT"
           npx --yes wrangler@latest pages project create "$CLOUDFLARE_PAGES_PROJECT" --production-branch main || true
           npx --yes wrangler@latest pages deploy public --project-name "$CLOUDFLARE_PAGES_PROJECT" --branch main
+
+  render:
+    if: inputs.provider == 'render'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Trigger Render static-site deploy
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          test -n "$RENDER_DEPLOY_HOOK_URL"
+          curl --fail --silent --show-error --request POST "$RENDER_DEPLOY_HOOK_URL"
