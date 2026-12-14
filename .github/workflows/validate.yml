@@ -47,3 +47,25 @@ jobs:
           else
             curl --fail --silent --show-error --request POST "$NETLIFY_BUILD_HOOK"
           fi
+      - name: Verify Netlify serves the new entry screen
+        if: success()
+        env:
+          NETLIFY_BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+        run: |
+          if [ -z "$NETLIFY_BUILD_HOOK" ]; then
+            echo "NETLIFY_BUILD_HOOK is not configured; live verification skipped."
+            exit 0
+          fi
+          for i in {1..30}; do
+            html="$(curl --silent --fail https://secret-taste-quiz-b1ph.netlify.app/ || true)"
+            headers="$(curl --silent --head https://secret-taste-quiz-b1ph.netlify.app/ || true)"
+            if printf '%s' "$html" | grep -q 'id="chooseAmir"' &&
+               printf '%s' "$html" | grep -q 'id="chooseDiana"' &&
+               printf '%s' "$headers" | grep -qi '^content-security-policy:'; then
+              echo "Netlify is serving the new DiMi Land entry page with CSP."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Netlify did not publish the new entry page within the verification window."
+          exit 1
