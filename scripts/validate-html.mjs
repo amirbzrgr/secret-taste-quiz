@@ -37,6 +37,8 @@ if (/<a\b(?=[^>]*target="_blank")(?![^>]*rel="noopener noreferrer")[^>]*>/i.test
 if (!html.includes('["health","🩺","تقویم سلامت خصوصی"]') ||
     !html.includes('health-calendar-v1') ||
     !html.includes('data-mode="puzzle"') ||
+    !html.includes('data-mode="draw"') ||
+    !html.includes('id="drawCanvas"') ||
     !html.includes('/password/check')) {
   throw new Error("Private health calendar, puzzle game, or password reputation check is missing");
 }
