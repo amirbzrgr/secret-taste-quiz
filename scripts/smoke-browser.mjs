@@ -15,7 +15,7 @@ for (const persona of ["amir", "diana"]) {
   });
   const entryStatusBody = await entryStatus.json();
   if (!entryStatus.ok || typeof entryStatusBody.setup_required !== "boolean") {
-    throw new Error(`Live entry status check failed for ${persona}`);
+    throw new Error(`Live entry status check failed for ${persona}: HTTP ${entryStatus.status} ${JSON.stringify(entryStatusBody)}`);
   }
 }
 console.log("Live two-person entry status checks passed.");
