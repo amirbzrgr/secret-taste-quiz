@@ -38,6 +38,14 @@ jobs:
           exit 1
       - name: Test login layout at mobile, tablet and desktop widths
         run: node scripts/smoke-browser.mjs
+      - name: Package Cloudflare static-site files
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: dimiland-cloudflare-static
+          path: public/
+          if-no-files-found: error
+          retention-days: 7
       - name: Trigger Netlify deployment when a build hook is configured
         if: success()
         env:
