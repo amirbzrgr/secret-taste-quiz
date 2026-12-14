@@ -8,14 +8,15 @@
 - صفحهٔ اصلی: `public/index.html`.
 - نشانی Netlify که باید حفظ شود: https://secret-taste-quiz-b1ph.netlify.app/
 - Supabase: پروژهٔ `DiMi–core` در وضعیت `ACTIVE_HEALTHY`.
-- Edge Function اصلی: `dimi-land-web` نسخهٔ فعال **۱۲۷**؛ HTML تعبیه‌شده با فایل `public/index.html` در GitHub همگام شده است.
+- Edge Function اصلی: `dimi-land-web` نسخهٔ فعال **۱۲۸**؛ HTML تعبیه‌شده با فایل `public/index.html` در GitHub همگام شده است.
 - دیتابیس: ۳۳ جدول عمومی، هر ۳۳ دارای RLS؛ ۳۲ جدول policy دسترسی دارند و جدول `web_rate_limits` عمداً بدون policy است تا فقط service role از مسیر سرور به آن دسترسی داشته باشد.
 - Security Advisor: هشدارهای RPC عمومیِ SECURITY DEFINER برطرف شده‌اند؛ ۲۱ مورد INFO شامل ۲۰ جدول داخلیِ deny-all و جدول rate-limit بدون policy است. یک هشدار واقعی باقی است: محافظت رمزهای افشاشده.
 - Health Advisor: در آخرین بررسی هیچ موردی گزارش نکرد.
 - سازمان Supabase روی پلن Free است؛ محافظت رمزهای افشاشده به Pro یا بالاتر نیاز دارد و هیچ هزینه‌ای بدون تأیید انجام نمی‌شود.
 - فقط **یک کاربر Auth و یک عضویت فضای مشترک** در دیتابیس وجود دارد؛ حساب مستقل دوم هنوز ساخته نشده است.
-- GitHub Actions آزمون ایستای JavaScript و تست مرورگری را اجرا می‌کند؛ اجرای شمارهٔ ۶۴ پس از تغییر صفحهٔ ورود در حال اجراست.
-- آخرین probe سایت Netlify پاسخ HTTP 200 داده، اما HTML زنده هنوز نسخهٔ قبلی است و سرآیند CSP و noindex را نشان نداده؛ انتشار نسخهٔ تازه روی Netlify هنوز تأیید نشده است.
+- GitHub Actions آزمون ایستای JavaScript و تست مرورگری انتخاب امیر/دیانا را اجرا می‌کند؛ تست اولیه به‌خاطر selector قدیمی اصلاح شد و اجرای جدید در صف/در حال اجراست.
+- مرحلهٔ اختیاری deploy به workflow اضافه شده است: اگر secret با نام `NETLIFY_BUILD_HOOK` در GitHub تنظیم شده باشد، پس از موفقیت تست‌ها Netlify منتشر می‌شود.
+- آخرین probe سایت Netlify پاسخ HTTP 200 داده، اما HTML زنده هنوز نسخهٔ قبلی است و سرآیند CSP و noindex را نشان نداده؛ انتشار نسخهٔ تازه هنوز تأیید نشده است.
 
 ## ۱. انجام‌شده در کد و زیرساخت
 
