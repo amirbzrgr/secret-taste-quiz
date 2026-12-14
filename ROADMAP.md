@@ -227,3 +227,6 @@
 - [x] تابع trigger عمومیِ داخلی برای جلوگیری از تغییر ستون‌های هویتی اضافه شد: `game_sessions(space_id,game_type,created_by)`، `calendar_event_reviews(event_id,space_id,user_id)`، `date_suggestions(space_id)` و `wishlist_items(space_id,created_by)`.
 - [x] تغییرهای مجاز مانند `game_sessions.state` همچنان قابل‌ویرایش‌اند؛ تست تراکنشی تغییر state را مجاز و تغییر created_by را مسدود کرد.
 - [x] migration: `protect_shared_content_record_identity`.
+
+### بررسی انتشار Netlify
+- [ ] پس از ثبت Repository Secret با نام `NETLIFY_BUILD_HOOK`، اجرای CI جدید باید Build Hook را فراخوانی و نسخهٔ زنده را از نظر صفحهٔ ورود جدید و هدر CSP بررسی کند.
