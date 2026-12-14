@@ -183,3 +183,10 @@
 - [x] آزمون با نقش واقعی `service_role` موفق شد: خواندن چالش و عضویت، درج `challenge_completions` و درج `points_ledger`. داده‌های آزمایشی پس از تست پاک شدند.
 - [x] مجوزهای UPDATE/DELETE غیرضروری به service_role داده نشدند؛ دسترسی مستقیم کاربر عادی به points ledger همچنان بسته است.
 - [x] migration: `grant_minimal_edge_function_table_privileges`.
+
+
+### جلوگیری از ایندکس‌شدن فضای خصوصی
+- [x] متادیتای `robots=noindex,nofollow,noarchive` به HTML اضافه شد و سرآیند `X-Robots-Tag` در Netlify نیز همین سیاست را اعمال می‌کند.
+- [x] کنترل CI برای وجود هر دو تنظیم اضافه شد.
+- [x] Edge Function نسخهٔ ۱۲۴ فعال و HTML آن همگام است.
+- [ ] پس از deploy زنده، سرآیند پاسخ Netlify و رفتار crawler در سایت واقعی بررسی شود.
