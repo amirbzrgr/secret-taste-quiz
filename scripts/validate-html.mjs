@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const html = readFileSync("public/index.html", "utf8");
+const netlify = readFileSync("netlify.toml", "utf8");
 const blocks = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1])
   .filter(code => code.trim().length > 0);
@@ -22,4 +23,21 @@ if (/SUPABASE_SERVICE_ROLE_KEY|sb_secret_[A-Za-z0-9_-]+/i.test(html)) {
   throw new Error("A server-side Supabase secret appears in the public HTML");
 }
 
-console.log(`Validated ${blocks.length} inline JavaScript block(s), Persian RTL metadata, and public-secret scan.`);
+for (const header of [
+  "X-Content-Type-Options",
+  "Referrer-Policy",
+  "X-Frame-Options",
+  "Permissions-Policy",
+  "Strict-Transport-Security",
+  "Content-Security-Policy"
+]) {
+  if (!netlify.includes(header)) throw new Error(`Missing Netlify security header: ${header}`);
+}
+
+if (!netlify.includes("https://cdn.jsdelivr.net") ||
+    !netlify.includes("https://jvanpntqxwhhqbxqlxjf.supabase.co") ||
+    !netlify.includes("wss://jvanpntqxwhhqbxqlxjf.supabase.co")) {
+  throw new Error("Netlify CSP does not include the required app script/API/Realtime origins");
+}
+
+console.log(`Validated ${blocks.length} inline JavaScript block(s), Persian RTL metadata, public-secret scan, and Netlify security headers/CSP.`);
