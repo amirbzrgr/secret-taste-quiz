@@ -41,13 +41,22 @@ try {
       })
     );
 
-    await page.route("https://jvanpntqxwhhqbxqlxjf.supabase.co/functions/v1/dimi-land-web/entry/status", route =>
-      route.fulfill({
+    await page.route("**/functions/v1/dimi-land-web/entry/status", route => {
+      const corsHeaders = {
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "POST,OPTIONS",
+        "access-control-allow-headers": "content-type",
+        "content-type": "application/json"
+      };
+      if (route.request().method() === "OPTIONS") {
+        return route.fulfill({ status: 204, headers: corsHeaders });
+      }
+      return route.fulfill({
         status: 200,
-        contentType: "application/json",
+        headers: corsHeaders,
         body: JSON.stringify({ setup_required: true })
-      })
-    );
+      });
+    });
 
     await page.goto("http://127.0.0.1:3000", { waitUntil: "domcontentloaded" });
     await page.locator("#auth").waitFor({ state: "visible" });
