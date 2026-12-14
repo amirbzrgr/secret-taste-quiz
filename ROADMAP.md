@@ -229,4 +229,5 @@
 - [x] migration: `protect_shared_content_record_identity`.
 
 ### بررسی انتشار Netlify
-- [ ] پس از ثبت Repository Secret با نام `NETLIFY_BUILD_HOOK`، اجرای CI جدید باید Build Hook را فراخوانی و نسخهٔ زنده را از نظر صفحهٔ ورود جدید و هدر CSP بررسی کند.
+- [x] اجرای CI جدید در ۱۴ دسامبر ۲۰۲۶ مرحلهٔ فراخوانی Build Hook را با موفقیت گذراند؛ Secret در دسترس workflow است و درخواست deploy ارسال شد.
+- [ ] تأیید نهایی نسخهٔ زنده (صفحهٔ ورود جدید و هدر CSP)؛ مرحلهٔ بررسی خودکار هنوز در حال اجراست.
