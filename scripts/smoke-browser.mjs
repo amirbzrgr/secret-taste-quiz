@@ -105,13 +105,15 @@ try {
 
     await page.locator("#chooseAmir").click();
     await page.locator("#entryQuestion").waitFor({ state: "visible" });
+    await page.waitForFunction(() => document.querySelector("#entryQuestion")?.textContent.includes("جمله"));
     const amirQuestion = await page.locator("#entryQuestion").textContent();
-    if (!amirQuestion?.includes("امیر")) failures.push(`width ${width}: Amir gate question missing`);
+    if (!amirQuestion?.includes("جمله")) failures.push(`width ${width}: Amir gate question missing`);
     await page.locator("#entryBack").click();
     await page.locator("#chooseDiana").click();
     await page.locator("#entryQuestion").waitFor({ state: "visible" });
+    await page.waitForFunction(() => document.querySelector("#entryQuestion")?.textContent.includes("امیر"));
     const dianaQuestion = await page.locator("#entryQuestion").textContent();
-    if (!dianaQuestion?.includes("دیانا")) failures.push(`width ${width}: Diana gate question missing`);
+    if (!dianaQuestion?.includes("امیر")) failures.push(`width ${width}: Diana gate question missing`);
 
     await page.close();
   }
