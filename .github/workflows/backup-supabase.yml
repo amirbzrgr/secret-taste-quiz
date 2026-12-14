@@ -1,0 +1,54 @@
+name: Encrypted Supabase backup
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 3 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dimi-encrypted-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Validate required secrets
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          test -n "$SUPABASE_DB_URL" || { echo "::error::Missing SUPABASE_DB_URL secret"; exit 1; }
+          test -n "$BACKUP_ENCRYPTION_KEY" || { echo "::error::Missing BACKUP_ENCRYPTION_KEY secret"; exit 1; }
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Dump and encrypt database
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          pg_dump "$SUPABASE_DB_URL" --format=custom --no-owner --no-acl --file=/tmp/dimi-backup.dump
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 \
+            -in /tmp/dimi-backup.dump \
+            -out dimi-supabase-${GITHUB_RUN_ID}.dump.enc \
+            -pass env:BACKUP_ENCRYPTION_KEY
+          rm -f /tmp/dimi-backup.dump
+          test -s "dimi-supabase-${GITHUB_RUN_ID}.dump.enc"
+          sha256sum "dimi-supabase-${GITHUB_RUN_ID}.dump.enc" > "dimi-supabase-${GITHUB_RUN_ID}.sha256"
+      - name: Upload encrypted backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: dimi-supabase-encrypted-${{ github.run_id }}
+          path: |
+            dimi-supabase-${{ github.run_id }}.dump.enc
+            dimi-supabase-${{ github.run_id }}.sha256
+          retention-days: 7
+          if-no-files-found: error
