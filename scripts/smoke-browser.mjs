@@ -32,22 +32,17 @@ if (passwordGuard.status !== 400 || !String(passwordGuardBody.error || "").inclu
 console.log("Live password guard minimum-length check passed.");
 
 
-try {
-  const netlifyResponse = await fetch("https://secret-taste-quiz-b1ph.netlify.app/", {
-    signal: AbortSignal.timeout(15000)
-  });
-  const netlifyHtml = await netlifyResponse.text();
-  console.log("Netlify live probe:", {
-    status: netlifyResponse.status,
-    robots: netlifyResponse.headers.get("x-robots-tag"),
-    hasCsp: Boolean(netlifyResponse.headers.get("content-security-policy")),
-    hasNoindexMeta: /<meta[^>]*name="robots"[^>]*content="noindex,nofollow,noarchive"/i.test(netlifyHtml),
-    hasPersianTitle: netlifyHtml.includes("DiMi Land — دنیای کوچولوی ما"),
-    htmlBytes: Buffer.byteLength(netlifyHtml)
-  });
-} catch (error) {
-  console.warn("Netlify live probe could not be completed:", error.message);
+const pagesResponse = await fetch("https://amirbzrgr.github.io/secret-taste-quiz/", {
+  signal: AbortSignal.timeout(15000)
+});
+const pagesHtml = await pagesResponse.text();
+if (!pagesResponse.ok ||
+    !pagesHtml.includes('id="chooseAmir"') ||
+    !pagesHtml.includes('id="chooseDiana"') ||
+    !pagesHtml.includes("DiMi Land")) {
+  throw new Error(`GitHub Pages live check failed: HTTP ${pagesResponse.status}`);
 }
+console.log("GitHub Pages live entry-page check passed.");
 
 const browser = await chromium.launch({ headless: true });
 const widths = [320, 375, 414, 768, 1280];
