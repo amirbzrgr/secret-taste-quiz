@@ -450,6 +450,7 @@
 - [x] بررسی مجوزها تأیید کرد هر سه wrapper عمومی `security_definer=false` و `anon_exec=false` هستند؛ توابع داخلی خصوصی فقط به authenticated مجوز لازم می‌دهند.
 - [x] هشدار Security Advisor مربوط به سه تابع `SECURITY DEFINER` در schema عمومی برطرف شد؛ هشدارهای باقی‌مانده فقط جدول‌های داخلی محدود و تنظیم حفاظت رمزهای لو‌رفته‌اند.
 - [x] migration: `move_privileged_rpc_implementations_to_private`.
+- [x] آزمون SQL wrapper عمومی `confirm_calendar_event` پس از انتقال: با claim عضو واقعی، تأیید در تابع خصوصی اجرا شد و UUID کاربر به `confirmed_by` برگشت؛ رویداد آزمایشی حذف شد.
 - [ ] آزمون REST واقعی با دو حساب برای تأیید قرار، برنامه‌ریز و اعلان‌ها.
 
 
