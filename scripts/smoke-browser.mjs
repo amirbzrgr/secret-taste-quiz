@@ -11,10 +11,14 @@ try {
   const netlifyResponse = await fetch("https://secret-taste-quiz-b1ph.netlify.app/", {
     signal: AbortSignal.timeout(15000)
   });
+  const netlifyHtml = await netlifyResponse.text();
   console.log("Netlify live probe:", {
     status: netlifyResponse.status,
     robots: netlifyResponse.headers.get("x-robots-tag"),
-    hasCsp: Boolean(netlifyResponse.headers.get("content-security-policy"))
+    hasCsp: Boolean(netlifyResponse.headers.get("content-security-policy")),
+    hasNoindexMeta: /<meta[^>]*name="robots"[^>]*content="noindex,nofollow,noarchive"/i.test(netlifyHtml),
+    hasPersianTitle: netlifyHtml.includes("DiMi Land — دنیای کوچولوی ما"),
+    htmlBytes: Buffer.byteLength(netlifyHtml)
   });
 } catch (error) {
   console.warn("Netlify live probe could not be completed:", error.message);
