@@ -442,3 +442,12 @@
 - [x] متن حال ثبت‌شدهٔ کاربر و همراه پیش از قرارگرفتن در HTML با `esc()` پاک‌سازی می‌شود تا متن واردشده نتواند markup یا اسکریپت تزریق کند.
 - [x] Edge Function نسخهٔ ۱۱۰ فعال شد و HTML تعبیه‌شده با `public/index.html` دقیقاً یکسان است.
 - [ ] آزمون مرورگری با متن‌های فارسی، ایموجی و رشته‌های دارای کاراکترهای HTML.
+
+
+### انتقال RPCهای دارای دسترسی ممتاز به schema خصوصی
+- [x] پیاده‌سازی سه RPC تقویم/برنامه‌ریز/اعلان از `public` به `private` منتقل شد؛ توابع داخلی همچنان `SECURITY DEFINER` با `search_path` محدود و کنترل صریح `auth.uid()` و عضویت فضای مشترک دارند.
+- [x] توابع public اکنون wrapperهای `SECURITY INVOKER` هستند؛ فقط `authenticated` اجازهٔ اجرا دارد و `anon`/`PUBLIC` مجوز ندارند. schema خصوصی برای `authenticated` قابل استفاده است ولی در Data API عمومی قرار ندارد.
+- [x] بررسی مجوزها تأیید کرد هر سه wrapper عمومی `security_definer=false` و `anon_exec=false` هستند؛ توابع داخلی خصوصی فقط به authenticated مجوز لازم می‌دهند.
+- [x] هشدار Security Advisor مربوط به سه تابع `SECURITY DEFINER` در schema عمومی برطرف شد؛ هشدارهای باقی‌مانده فقط جدول‌های داخلی محدود و تنظیم حفاظت رمزهای لو‌رفته‌اند.
+- [x] migration: `move_privileged_rpc_implementations_to_private`.
+- [ ] آزمون REST واقعی با دو حساب برای تأیید قرار، برنامه‌ریز و اعلان‌ها.
