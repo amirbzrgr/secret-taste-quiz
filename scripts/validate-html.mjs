@@ -19,7 +19,15 @@ if (!/<html[^>]*lang="fa"[^>]*dir="rtl"/i.test(html)) {
   throw new Error("The document must declare Persian RTL language metadata");
 }
 
-if (!html.includes('<label for="') || !html.includes("function fld(") || !html.includes("function area(")) {\n  throw new Error("Shared form helpers must associate labels with controls");\n}\n\nif (/<a\\b(?=[^>]*target="_blank")(?![^>]*rel="noopener noreferrer")[^>]*>/i.test(html)) {\n  throw new Error("External links opening a new tab must use rel=\\"noopener noreferrer\\"");\n}\n\nif (/SUPABASE_SERVICE_ROLE_KEY|sb_secret_[A-Za-z0-9_-]+/i.test(html)) {
+if (!html.includes('<label for="') || !html.includes("function fld(") || !html.includes("function area(")) {
+  throw new Error("Shared form helpers must associate labels with controls");
+}
+
+if (/<a\b(?=[^>]*target="_blank")(?![^>]*rel="noopener noreferrer")[^>]*>/i.test(html)) {
+  throw new Error('External links opening a new tab must use rel="noopener noreferrer"');
+}
+
+if (/SUPABASE_SERVICE_ROLE_KEY|sb_secret_[A-Za-z0-9_-]+/i.test(html)) {
   throw new Error("A server-side Supabase secret appears in the public HTML");
 }
 
@@ -40,4 +48,4 @@ if (!netlify.includes("https://cdn.jsdelivr.net") ||
   throw new Error("Netlify CSP does not include the required app script/API/Realtime origins");
 }
 
-console.log(`Validated ${blocks.length} inline JavaScript block(s), Persian RTL metadata, public-secret scan, and Netlify security headers/CSP.`);
+console.log(`Validated ${blocks.length} inline JavaScript block(s), Persian RTL metadata, form labels, safe external links, public-secret scan, and Netlify security headers/CSP.`);
