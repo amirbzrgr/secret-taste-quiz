@@ -3,6 +3,7 @@ import vm from "node:vm";
 
 const html = readFileSync("public/index.html", "utf8");
 const netlify = readFileSync("netlify.toml", "utf8");
+const publishHeaders = readFileSync("public/_headers", "utf8");
 const blocks = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1])
   .filter(code => code.trim().length > 0);
@@ -16,7 +17,7 @@ for (const [index, code] of blocks.entries()) {
 }
 
 if (!/<meta[^>]*name="robots"[^>]*content="noindex,nofollow,noarchive"/i.test(html) ||
-    !netlify.includes("X-Robots-Tag")) {
+    (!netlify.includes("X-Robots-Tag") || !publishHeaders.includes("X-Robots-Tag"))) {
   throw new Error("Private app must be excluded from search indexing in HTML and Netlify headers");
 }
 
@@ -44,12 +45,15 @@ for (const header of [
   "Strict-Transport-Security",
   "Content-Security-Policy"
 ]) {
-  if (!netlify.includes(header)) throw new Error(`Missing Netlify security header: ${header}`);
+  if (!netlify.includes(header) || !publishHeaders.includes(header)) throw new Error(`Missing Netlify security header: ${header}`);
 }
 
 if (!netlify.includes("https://cdn.jsdelivr.net") ||
     !netlify.includes("https://jvanpntqxwhhqbxqlxjf.supabase.co") ||
-    !netlify.includes("wss://jvanpntqxwhhqbxqlxjf.supabase.co")) {
+    !netlify.includes("wss://jvanpntqxwhhqbxqlxjf.supabase.co") ||
+    !publishHeaders.includes("https://cdn.jsdelivr.net") ||
+    !publishHeaders.includes("https://jvanpntqxwhhqbxqlxjf.supabase.co") ||
+    !publishHeaders.includes("wss://jvanpntqxwhhqbxqlxjf.supabase.co")) {
   throw new Error("Netlify CSP does not include the required app script/API/Realtime origins");
 }
 
