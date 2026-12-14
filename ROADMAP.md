@@ -8,7 +8,7 @@
 - صفحهٔ اصلی: `public/index.html`.
 - نشانی Netlify که باید حفظ شود: https://secret-taste-quiz-b1ph.netlify.app/
 - Supabase: پروژهٔ `DiMi–core` در وضعیت `ACTIVE_HEALTHY`.
-- Edge Function اصلی: `dimi-land-web` نسخهٔ فعال **۱۳۶**؛ HTML تعبیه‌شده با فایل `public/index.html` در GitHub همگام شده است.
+- Edge Function اصلی: `dimi-land-web` نسخهٔ فعال **۱۳۷**؛ HTML تعبیه‌شده با فایل `public/index.html` در GitHub همگام شده است.
 - دیتابیس: ۳۳ جدول عمومی، هر ۳۳ دارای RLS؛ ۳۲ جدول policy دسترسی دارند و جدول `web_rate_limits` عمداً بدون policy است تا فقط service role از مسیر سرور به آن دسترسی داشته باشد.
 - Security Advisor: هشدارهای RPC عمومیِ SECURITY DEFINER برطرف شده‌اند؛ ۲۱ مورد INFO شامل ۲۰ جدول داخلیِ deny-all و جدول rate-limit بدون policy است. یک هشدار واقعی باقی است: محافظت رمزهای افشاشده.
 - Health Advisor: در آخرین بررسی هیچ موردی گزارش نکرد.
@@ -256,8 +256,10 @@
 - [x] تنظیمات هدر امنیتی برای Cloudflare Pages در `public/_headers` و برای Vercel در `public/vercel.json` اضافه شد.
 - [x] workflow دستی انتشار جایگزین در `.github/workflows/deploy-alternative.yml` برای Vercel، Surge.sh و Cloudflare Pages ساخته شد.
 - [x] راهنمای تنظیم Secretها در `DEPLOYMENT_ALTERNATIVES.md` ثبت شد.
-- [x] اعتبارسنجی ساختاری اکنون وجود صفحه سلامت، بازی پازل، بررسی رمز و هدرهای سه میزبان را کنترل می‌کند.
+- [x] اعتبارسنجی ساختاری اکنون وجود صفحه سلامت، بازی پازل، بررسی رمز و هدرهای سه میزبان را کنترل می‌کند؛ smoke test زنده نیز آزمون حداقل طول endpoint رمز را اجرا می‌کند.
 - [ ] اجرای نهایی smoke test پس از آخرین تغییر پازل و تأیید live Netlify هنوز در حال انجام است.
 - [ ] اتصال و انتشار واقعی روی میزبان‌های جایگزین به Secretها و پروژه‌های ایجادشده در حساب‌های Vercel/Surge/Cloudflare نیاز دارد.
 - [ ] بازی‌های آنلاین شطرنج، نقاشی دونفره، حدس تصویر و جدول برد/باخت/مساوی هنوز کامل نشده‌اند.
 - [ ] تست End-to-End دو حساب، آپلود رسانه، اعلان‌ها و Date Planner نیازمند حساب واقعی دوم است.
+
+- [x] پس از افزودن صفحهٔ سلامت، جایگاه تب پروفایل در نوار پایین موبایل اصلاح شد.
