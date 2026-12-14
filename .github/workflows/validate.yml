@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 22
       - name: Validate inline JavaScript and public HTML
-        run: node scripts/validate-html.mjs
+        run: node scripts/validate-html.mjs && node --check scripts/smoke-browser.mjs && node --check scripts/serve-static.mjs
       - name: Install browser smoke-test dependencies
         run: npm install --no-save --package-lock=false playwright
       - name: Install Chromium
