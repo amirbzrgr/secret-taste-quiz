@@ -5,6 +5,7 @@ const html = readFileSync("public/index.html", "utf8");
 const netlify = readFileSync("netlify.toml", "utf8");
 const publishHeaders = readFileSync("public/_headers", "utf8");
 const vercel = JSON.parse(readFileSync("public/vercel.json", "utf8"));
+const render = readFileSync("render.yaml", "utf8");
 const blocks = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1])
   .filter(code => code.trim().length > 0);
@@ -15,6 +16,11 @@ if (blocks.length === 0) {
 
 for (const [index, code] of blocks.entries()) {
   new vm.Script(code, { filename: `public/index.html:inline-script-${index + 1}` });
+}
+
+if (!render.includes("runtime: static") || !render.includes("staticPublishPath: ./public") ||
+    render.includes("BOT_TOKEN") || render.includes("ADMIN_CHAT_ID")) {
+  throw new Error("Render must remain a static-only deployment without unrelated server secrets");
 }
 
 if (!/<meta[^>]*name="robots"[^>]*content="noindex,nofollow,noarchive"/i.test(html) ||
@@ -75,4 +81,4 @@ if (!netlify.includes("https://cdn.jsdelivr.net") ||
   throw new Error("Netlify CSP does not include the required app script/API/Realtime origins");
 }
 
-console.log(`Validated ${blocks.length} inline JavaScript block(s), Persian RTL metadata, noindex privacy, form labels, safe external links, public-secret scan, and Netlify/Vercel/Cloudflare security headers/CSP.`);
+console.log(`Validated ${blocks.length} inline JavaScript block(s), Persian RTL metadata, noindex privacy, form labels, safe external links, public-secret scan, and Netlify/Vercel/Cloudflare/Render static security configuration.`);
