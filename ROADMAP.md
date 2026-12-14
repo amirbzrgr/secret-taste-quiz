@@ -234,3 +234,9 @@
 ### پاک‌سازی سیاست‌های تکراری Storage
 - [x] ممیزی policyهای `storage.objects` نشان داد چهار policy قدیمی `dimi_storage_*` دقیقاً دسترسی‌های همان باکت خصوصی را تکرار می‌کردند و هیچ دسترسی جدیدی اضافه نمی‌کردند.
 - [x] چهار policy تکراری حذف شدند؛ policyهای مستقل `dimi_private_media_*` و `dimi_shared_media_*` حفظ شدند. پس از migration، query تأییدی وجود ۸ policy اختصاصی و نبود policy تکراری را نشان داد. migration: `remove_duplicate_private_storage_policies`.
+
+
+### سرآیندهای امنیتی انتشار Netlify
+- [x] افزودن سرآیندهای `X-Content-Type-Options`، `Referrer-Policy`، `X-Frame-Options`، `Permissions-Policy` و HSTS به تنظیمات Netlify.
+- [x] افزودن CSP متناسب با وابستگی‌های واقعی سایت: اسکریپت Supabase CDN، فونت‌های Google، ارتباط HTTPS/WSS با پروژه Supabase، رسانه‌ها و تصویرهای HTTPS.
+- [ ] پس از اجرای deploy واقعی Netlify، سرآیندهای پاسخ سایت زنده را بررسی کن و مطمئن شو CSP مانع ورود، Realtime، فونت و رسانه نمی‌شود.
