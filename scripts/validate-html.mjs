@@ -34,7 +34,8 @@ if (/<a\b(?=[^>]*target="_blank")(?![^>]*rel="noopener noreferrer")[^>]*>/i.test
   throw new Error('External links opening a new tab must use rel="noopener noreferrer"');
 }
 
-if (!html.includes('["health","🩺","تقویم سلامت خصوصی"]') ||
+if (!html.includes('aria-live="polite"') || !html.includes('aria-modal="true"') ||
+    !html.includes('["health","🩺","تقویم سلامت خصوصی"]') ||
     !html.includes('health-calendar-v1') ||
     !html.includes('data-mode="puzzle"') ||
     !html.includes('data-mode="draw"') ||
