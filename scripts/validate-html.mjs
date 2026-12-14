@@ -19,7 +19,7 @@ if (!/<html[^>]*lang="fa"[^>]*dir="rtl"/i.test(html)) {
   throw new Error("The document must declare Persian RTL language metadata");
 }
 
-if (/SUPABASE_SERVICE_ROLE_KEY|sb_secret_[A-Za-z0-9_-]+/i.test(html)) {
+if (!html.includes('<label for="') || !html.includes("function fld(") || !html.includes("function area(")) {\n  throw new Error("Shared form helpers must associate labels with controls");\n}\n\nif (/<a\\b(?=[^>]*target="_blank")(?![^>]*rel="noopener noreferrer")[^>]*>/i.test(html)) {\n  throw new Error("External links opening a new tab must use rel=\\"noopener noreferrer\\"");\n}\n\nif (/SUPABASE_SERVICE_ROLE_KEY|sb_secret_[A-Za-z0-9_-]+/i.test(html)) {
   throw new Error("A server-side Supabase secret appears in the public HTML");
 }
 
