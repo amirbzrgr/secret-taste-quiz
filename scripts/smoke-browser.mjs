@@ -1,5 +1,25 @@
 import { chromium } from "playwright";
 
+const edgeHealth = await fetch("https://jvanpntqxwhhqbxqlxjf.supabase.co/functions/v1/dimi-land-web/health");
+const healthBody = await edgeHealth.json();
+if (!edgeHealth.ok || healthBody.ok !== true) {
+  throw new Error("Live Edge Function health check failed");
+}
+console.log("Live Edge Function health check passed.");
+
+try {
+  const netlifyResponse = await fetch("https://secret-taste-quiz-b1ph.netlify.app/", {
+    signal: AbortSignal.timeout(15000)
+  });
+  console.log("Netlify live probe:", {
+    status: netlifyResponse.status,
+    robots: netlifyResponse.headers.get("x-robots-tag"),
+    hasCsp: Boolean(netlifyResponse.headers.get("content-security-policy"))
+  });
+} catch (error) {
+  console.warn("Netlify live probe could not be completed:", error.message);
+}
+
 const browser = await chromium.launch({ headless: true });
 const widths = [320, 375, 414, 768, 1280];
 const failures = [];
