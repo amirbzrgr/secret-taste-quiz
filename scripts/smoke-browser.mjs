@@ -105,15 +105,15 @@ try {
 
     await page.locator("#chooseAmir").click();
     await page.locator("#entryQuestion").waitFor({ state: "visible" });
-    await page.waitForFunction(() => document.querySelector("#entryQuestion")?.textContent.includes("جمله"));
+    await page.waitForFunction(() => document.querySelector("#entryQuestion")?.textContent.includes("کلمه") && document.querySelector("#entryQuestion")?.textContent.includes("امیر"));
     const amirQuestion = await page.locator("#entryQuestion").textContent();
-    if (!amirQuestion?.includes("جمله")) failures.push(`width ${width}: Amir gate question missing`);
+    if (!amirQuestion?.includes("کلمه") || !amirQuestion?.includes("امیر")) failures.push(`width ${width}: Amir gate question missing`);
     await page.locator("#entryBack").click();
     await page.locator("#chooseDiana").click();
     await page.locator("#entryQuestion").waitFor({ state: "visible" });
-    await page.waitForFunction(() => document.querySelector("#entryQuestion")?.textContent.includes("امیر"));
+    await page.waitForFunction(() => document.querySelector("#entryQuestion")?.textContent.includes("کلمه") && document.querySelector("#entryQuestion")?.textContent.includes("دیانا"));
     const dianaQuestion = await page.locator("#entryQuestion").textContent();
-    if (!dianaQuestion?.includes("امیر")) failures.push(`width ${width}: Diana gate question missing`);
+    if (!dianaQuestion?.includes("کلمه") || !dianaQuestion?.includes("دیانا")) failures.push(`width ${width}: Diana gate question missing`);
 
     await page.close();
   }
