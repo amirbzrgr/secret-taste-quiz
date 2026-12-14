@@ -20,6 +20,18 @@ for (const persona of ["amir", "diana"]) {
 }
 console.log("Live two-person entry status checks passed.");
 
+const passwordGuard = await fetch("https://jvanpntqxwhhqbxqlxjf.supabase.co/functions/v1/dimi-land-web/password/check", {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({ password: "short" })
+});
+const passwordGuardBody = await passwordGuard.json();
+if (passwordGuard.status !== 400 || !String(passwordGuardBody.error || "").includes("۱۲")) {
+  throw new Error(`Password guard validation failed: HTTP ${passwordGuard.status} ${JSON.stringify(passwordGuardBody)}`);
+}
+console.log("Live password guard minimum-length check passed.");
+
+
 try {
   const netlifyResponse = await fetch("https://secret-taste-quiz-b1ph.netlify.app/", {
     signal: AbortSignal.timeout(15000)
