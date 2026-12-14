@@ -37,3 +37,13 @@ jobs:
           exit 1
       - name: Test login layout at mobile, tablet and desktop widths
         run: node scripts/smoke-browser.mjs
+      - name: Trigger Netlify deployment when a build hook is configured
+        if: success()
+        env:
+          NETLIFY_BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+        run: |
+          if [ -z "$NETLIFY_BUILD_HOOK" ]; then
+            echo "NETLIFY_BUILD_HOOK is not configured; deployment skipped."
+          else
+            curl --fail --silent --show-error --request POST "$NETLIFY_BUILD_HOOK"
+          fi
