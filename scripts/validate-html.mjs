@@ -15,7 +15,12 @@ for (const [index, code] of blocks.entries()) {
   new vm.Script(code, { filename: `public/index.html:inline-script-${index + 1}` });
 }
 
-if (!/<meta[^>]*name="robots"[^>]*content="noindex,nofollow,noarchive"/i.test(html) || !netlify.includes("X-Robots-Tag")) {\n  throw new Error("Private app must be excluded from search indexing in HTML and Netlify headers");\n}\n\nif (!/<html[^>]*lang="fa"[^>]*dir="rtl"/i.test(html)) {
+if (!/<meta[^>]*name="robots"[^>]*content="noindex,nofollow,noarchive"/i.test(html) ||
+    !netlify.includes("X-Robots-Tag")) {
+  throw new Error("Private app must be excluded from search indexing in HTML and Netlify headers");
+}
+
+if (!/<html[^>]*lang="fa"[^>]*dir="rtl"/i.test(html)) {
   throw new Error("The document must declare Persian RTL language metadata");
 }
 
@@ -48,4 +53,4 @@ if (!netlify.includes("https://cdn.jsdelivr.net") ||
   throw new Error("Netlify CSP does not include the required app script/API/Realtime origins");
 }
 
-console.log(`Validated ${blocks.length} inline JavaScript block(s), Persian RTL metadata, form labels, safe external links, public-secret scan, and Netlify security headers/CSP.`);
+console.log(`Validated ${blocks.length} inline JavaScript block(s), Persian RTL metadata, noindex privacy, form labels, safe external links, public-secret scan, and Netlify security headers/CSP.`);
