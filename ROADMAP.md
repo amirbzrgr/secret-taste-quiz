@@ -475,3 +475,10 @@
 ### اصلاح راهنمای بازیابی رمز در صفحهٔ ورود
 - [x] متن راهنما از نام کاربری ثابت «amir» به عبارت عمومی تغییر کرد تا برای هر دو حساب مستقل درست باشد.
 - [x] نسخهٔ فعال Edge Function: ۱۱۳؛ HTML داخلی با نسخهٔ GitHub همگام است.
+
+
+### افزودن آزمون خودکار ایستای کد در GitHub Actions
+- [x] اسکریپت `scripts/validate-html.mjs` بلوک‌های JavaScript داخل HTML را با Node VM کامپایل می‌کند، متادیتای فارسی/RTL را می‌سنجد و وجود کلیدهای محرمانهٔ سمت سرور را در HTML عمومی بررسی می‌کند.
+- [x] workflow در `.github/workflows/validate.yml` روی push و pull request شاخهٔ main و نیز اجرای دستی فعال است؛ مجوز workflow فقط `contents: read` است.
+- [x] اجرای نخست GitHub Actions برای commit `93fda6fb782d0e6bad5b95ac45ca1095456180df` با نتیجهٔ `success` تمام شد.
+- [ ] افزودن آزمون‌های یکپارچهٔ دیتابیس/RLS و اجرای مرورگر واقعی (Playwright)؛ بررسی فعلی فقط syntax و چند invariant ایستاست.
