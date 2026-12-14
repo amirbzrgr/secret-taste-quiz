@@ -36,7 +36,7 @@ if (!html.includes('<label for="') || !html.includes("function fld(") || !html.i
   throw new Error("Shared form helpers must associate labels with controls");
 }
 
-const strictUsernameFields = (html.match(/minlength="8" maxlength="8" pattern="\\[0-9\\]\\{8\\}"/g) || []).length;
+const strictUsernameFields = (html.match(/minlength="8" maxlength="8" pattern="\[0-9\]\{8\}"/g) || []).length;
 if (strictUsernameFields < 2 || !html.includes("۸ رقم انگلیسی")) {
   throw new Error("Initial account setup and login must require an 8-digit numeric username");
 }
