@@ -1,3 +1,4 @@
+// Cloudflare Workers Static Assets: publish the public/ site directory.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "dimiland",
