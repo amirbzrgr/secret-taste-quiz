@@ -276,3 +276,10 @@
 - [x] workflow جایگزین اکنون provider چهارم `render` دارد و با Secret امن `RENDER_DEPLOY_HOOK_URL` deploy را trigger می‌کند.
 - [x] مستند راه‌اندازی چهار میزبان در `DEPLOYMENT_ALTERNATIVES.md` به‌روزرسانی شد.
 - [ ] اتصال حساب Cloudflare/Render به ChatGPT به‌صورت connector مستقیم در ابزارهای فعلی موجود نیست؛ اما GitHub repository از مسیر متصل قابل مدیریت است و Cloudflare/Render می‌توانند با GitHub auto-deploy کار کنند.
+
+
+### پشتیبان‌گیری رمزگذاری‌شده — ۱۴ دسامبر ۲۰۲۶
+- [x] Workflow هفتگی و دستی GitHub Actions برای `pg_dump` اضافه شد.
+- [x] dump خام در runner موقت رمزگذاری AES-256-CBC با PBKDF2 می‌شود؛ فقط Artifact رمزگذاری‌شده و checksum با نگهداری ۷روزه بارگذاری می‌شوند.
+- [ ] اجرای واقعی تا ثبت Secretهای `SUPABASE_DB_URL` و `BACKUP_ENCRYPTION_KEY` ممکن نیست؛ هیچ Secretی در مخزن یا چت قرار داده نمی‌شود.
+- [ ] بازیابی آزمایشی تا فراهم‌شدن مقصد امن آزمایش انجام نشده است.
