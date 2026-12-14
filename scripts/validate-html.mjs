@@ -4,6 +4,7 @@ import vm from "node:vm";
 const html = readFileSync("public/index.html", "utf8");
 const netlify = readFileSync("netlify.toml", "utf8");
 const publishHeaders = readFileSync("public/_headers", "utf8");
+const vercel = JSON.parse(readFileSync("public/vercel.json", "utf8"));
 const blocks = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1])
   .filter(code => code.trim().length > 0);
@@ -33,6 +34,20 @@ if (/<a\b(?=[^>]*target="_blank")(?![^>]*rel="noopener noreferrer")[^>]*>/i.test
   throw new Error('External links opening a new tab must use rel="noopener noreferrer"');
 }
 
+if (!html.includes('["health","🩺","تقویم سلامت خصوصی"]') ||
+    !html.includes('health-calendar-v1') ||
+    !html.includes('data-mode="puzzle"') ||
+    !html.includes('/password/check')) {
+  throw new Error("Private health calendar, puzzle game, or password reputation check is missing");
+}
+
+const vercelHeaders = vercel.headers?.flatMap(rule => rule.headers || []) || [];
+for (const header of ["X-Content-Type-Options", "X-Robots-Tag", "Referrer-Policy", "X-Frame-Options", "Permissions-Policy", "Strict-Transport-Security", "Content-Security-Policy"]) {
+  if (!vercelHeaders.some(item => item.key === header) || !publishHeaders.includes(header)) {
+    throw new Error(`Missing Vercel/Cloudflare security header: ${header}`);
+  }
+}
+
 if (/SUPABASE_SERVICE_ROLE_KEY|sb_secret_[A-Za-z0-9_-]+/i.test(html)) {
   throw new Error("A server-side Supabase secret appears in the public HTML");
 }
@@ -57,4 +72,4 @@ if (!netlify.includes("https://cdn.jsdelivr.net") ||
   throw new Error("Netlify CSP does not include the required app script/API/Realtime origins");
 }
 
-console.log(`Validated ${blocks.length} inline JavaScript block(s), Persian RTL metadata, noindex privacy, form labels, safe external links, public-secret scan, and Netlify security headers/CSP.`);
+console.log(`Validated ${blocks.length} inline JavaScript block(s), Persian RTL metadata, noindex privacy, form labels, safe external links, public-secret scan, and Netlify/Vercel/Cloudflare security headers/CSP.`);
