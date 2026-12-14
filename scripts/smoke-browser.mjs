@@ -1,0 +1,51 @@
+import { chromium } from "playwright";
+
+const browser = await chromium.launch({ headless: true });
+const widths = [320, 375, 414, 768, 1280];
+const failures = [];
+
+try {
+  for (const width of widths) {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    page.on("pageerror", error => failures.push(`width ${width}: ${error.message}`));
+
+    await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1", route =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/javascript",
+        body: `window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})}})};`
+      })
+    );
+
+    await page.goto("http://127.0.0.1:3000", { waitUntil: "domcontentloaded" });
+    await page.locator("#auth").waitFor({ state: "visible" });
+    await page.locator("#username").waitFor({ state: "visible" });
+    await page.locator("#password").waitFor({ state: "visible" });
+    await page.locator("#loginBtn").waitFor({ state: "visible" });
+
+    const metrics = await page.evaluate(() => {
+      const box = document.querySelector(".authbox").getBoundingClientRect();
+      return {
+        viewport: window.innerWidth,
+        document: document.documentElement.scrollWidth,
+        boxWidth: box.width,
+        boxLeft: box.left,
+        boxRight: box.right
+      };
+    });
+
+    if (metrics.document > width + 1 || metrics.boxLeft < -1 || metrics.boxRight > width + 1) {
+      failures.push(`width ${width}: horizontal overflow ${JSON.stringify(metrics)}`);
+    }
+
+    await page.close();
+  }
+} finally {
+  await browser.close();
+}
+
+if (failures.length) {
+  throw new Error(failures.join("\n"));
+}
+
+console.log(`Login screen smoke test passed at widths: ${widths.join(", ")}px.`);
