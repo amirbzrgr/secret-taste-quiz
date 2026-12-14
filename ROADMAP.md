@@ -349,9 +349,9 @@
 
 ### حفاظت واقعی مکان‌های سورپرایزی تقویم
 - [x] ساخت نمای `calendar_events_visible` با `security_barrier` و فیلتر صریح مالک/عضویت فضای مشترک؛ برای رویداد سورپرایزی، ستون `location` فقط برای `owner_id` برگردانده می‌شود و برای همراه حتی NULL است.
-- [x] لغو SELECT مستقیم جدول `calendar_events` برای authenticated؛ فقط ستون‌های شناسه/مالک/حریم/فضای مشترک برای فیلترهای UPDATE باقی مانده‌اند. دسترسی مستقیم به `location` و `confirmed_by` رد می‌شود.
+- [x] SELECT جدول `calendar_events` برای authenticated حفظ شده تا CRUD عادی کار کند؛ trigger دیتابیس پیش از INSERT/UPDATE مکان سورپرایزی را به `calendar_event_secret_locations` منتقل و ستون اصلی `location` را NULL می‌کند. باکت/جدول مخفی RLS مالک‌محور است و view امن نیز برای همراه مقدار را دوباره redacted می‌کند.
 - [x] خواندن خانه، تقویم و جست‌وجو به view امن منتقل شد.
 - [x] تغییر محتوای رویداد فقط توسط مالک انجام می‌شود؛ تأیید هر نفر از طریق `confirm_calendar_event` و بررسی عضویت ثبت می‌شود و برای همراه اعلان Realtime ایجاد می‌شود.
-- [x] بررسی مجوزها: `direct_table_select=false`، `direct_location_select=false`، `redacted_view_select=true`، `anon_can_confirm=false`.
+- [x] بررسی مجوزها و داده‌ها: `calendar_events_visible` با `security_invoker=true` است؛ تعداد رویدادهای سورپرایزی با location غیرNULL در جدول اصلی صفر است؛ جدول مکان مخفی فقط policy مالک دارد؛ `anon_can_confirm=false`.
 - [x] Edge Function نسخهٔ ۱۰۰ فعال و HTML آن همگام است.
 - [ ] آزمون عملی با دو حساب و فراخوانی مستقیم REST برای اطمینان از عدم افشای مکان مخفی.
