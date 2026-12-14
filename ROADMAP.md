@@ -214,3 +214,9 @@
 - [x] trigger مشترک جلوگیری از تغییر `owner_id`، `scope` و `space_id` روی جدول `surprises` نیز فعال شد؛ مالک سورپرایز نمی‌تواند پس از ایجاد، مورد مشترک را با تغییر scope از کنترل دسترسی خارج کند.
 - [x] تست تراکنشی تغییر shared به private با نتیجهٔ مسدودشدن توسط trigger موفق بود؛ دادهٔ آزمایشی rollback شد.
 - [x] migration: `prevent_surprise_scope_reassignment`.
+
+
+### قفل‌کردن هویت رکوردهای محتوای مشترک
+- [x] تابع trigger عمومیِ داخلی برای جلوگیری از تغییر ستون‌های هویتی اضافه شد: `game_sessions(space_id,game_type,created_by)`، `calendar_event_reviews(event_id,space_id,user_id)`، `date_suggestions(space_id)` و `wishlist_items(space_id,created_by)`.
+- [x] تغییرهای مجاز مانند `game_sessions.state` همچنان قابل‌ویرایش‌اند؛ تست تراکنشی تغییر state را مجاز و تغییر created_by را مسدود کرد.
+- [x] migration: `protect_shared_content_record_identity`.
