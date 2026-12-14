@@ -2,10 +2,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const html = readFileSync("public/index.html", "utf8");
-const netlify = readFileSync("netlify.toml", "utf8");
-const publishHeaders = readFileSync("public/_headers", "utf8");
-const vercel = JSON.parse(readFileSync("public/vercel.json", "utf8"));
-const render = readFileSync("render.yaml", "utf8");
+const pagesWorkflow = readFileSync(".github/workflows/github-pages.yml", "utf8");
 const blocks = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1])
   .filter(code => code.trim().length > 0);
@@ -18,14 +15,8 @@ for (const [index, code] of blocks.entries()) {
   new vm.Script(code, { filename: `public/index.html:inline-script-${index + 1}` });
 }
 
-if (!render.includes("runtime: static") || !render.includes("staticPublishPath: ./public") ||
-    render.includes("BOT_TOKEN") || render.includes("ADMIN_CHAT_ID")) {
-  throw new Error("Render must remain a static-only deployment without unrelated server secrets");
-}
-
-if (!/<meta[^>]*name="robots"[^>]*content="noindex,nofollow,noarchive"/i.test(html) ||
-    (!netlify.includes("X-Robots-Tag") || !publishHeaders.includes("X-Robots-Tag"))) {
-  throw new Error("Private app must be excluded from search indexing in HTML and Netlify headers");
+if (!/<meta[^>]*name="robots"[^>]*content="noindex,nofollow,noarchive"/i.test(html)) {
+  throw new Error("Private app must be excluded from search indexing through its HTML metadata");
 }
 
 if (!/<html[^>]*lang="fa"[^>]*dir="rtl"/i.test(html)) {
@@ -59,35 +50,14 @@ if (!html.includes('aria-live="polite"') || !html.includes('aria-modal="true"') 
   throw new Error("Private health calendar, puzzle game, or password reputation check is missing");
 }
 
-const vercelHeaders = vercel.headers?.flatMap(rule => rule.headers || []) || [];
-for (const header of ["X-Content-Type-Options", "X-Robots-Tag", "Referrer-Policy", "X-Frame-Options", "Permissions-Policy", "Strict-Transport-Security", "Content-Security-Policy"]) {
-  if (!vercelHeaders.some(item => item.key === header) || !publishHeaders.includes(header)) {
-    throw new Error(`Missing Vercel/Cloudflare security header: ${header}`);
-  }
-}
-
 if (/SUPABASE_SERVICE_ROLE_KEY|sb_secret_[A-Za-z0-9_-]+/i.test(html)) {
   throw new Error("A server-side Supabase secret appears in the public HTML");
 }
 
-for (const header of [
-  "X-Content-Type-Options",
-  "Referrer-Policy",
-  "X-Frame-Options",
-  "Permissions-Policy",
-  "Strict-Transport-Security",
-  "Content-Security-Policy"
-]) {
-  if (!netlify.includes(header) || !publishHeaders.includes(header)) throw new Error(`Missing Netlify security header: ${header}`);
+if (!pagesWorkflow.includes("actions/upload-pages-artifact") ||
+    !pagesWorkflow.includes("actions/deploy-pages") ||
+    !pagesWorkflow.includes("path: public")) {
+  throw new Error("GitHub Pages deployment workflow must publish the public directory");
 }
 
-if (!netlify.includes("https://cdn.jsdelivr.net") ||
-    !netlify.includes("https://jvanpntqxwhhqbxqlxjf.supabase.co") ||
-    !netlify.includes("wss://jvanpntqxwhhqbxqlxjf.supabase.co") ||
-    !publishHeaders.includes("https://cdn.jsdelivr.net") ||
-    !publishHeaders.includes("https://jvanpntqxwhhqbxqlxjf.supabase.co") ||
-    !publishHeaders.includes("wss://jvanpntqxwhhqbxqlxjf.supabase.co")) {
-  throw new Error("Netlify CSP does not include the required app script/API/Realtime origins");
-}
-
-console.log(`Validated ${blocks.length} inline JavaScript block(s), Persian RTL metadata, noindex privacy, form labels, safe external links, public-secret scan, and Netlify/Vercel/Cloudflare/Render static security configuration.`);
+console.log(`Validated ${blocks.length} inline JavaScript block(s), Persian RTL metadata, noindex privacy, form labels, safe external links, public-secret scan, and GitHub Pages deployment configuration.`);
