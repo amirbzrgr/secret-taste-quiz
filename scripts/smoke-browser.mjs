@@ -7,6 +7,19 @@ if (!edgeHealth.ok || healthBody.ok !== true) {
 }
 console.log("Live Edge Function health check passed.");
 
+for (const persona of ["amir", "diana"]) {
+  const entryStatus = await fetch("https://jvanpntqxwhhqbxqlxjf.supabase.co/functions/v1/dimi-land-web/entry/status", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ persona })
+  });
+  const entryStatusBody = await entryStatus.json();
+  if (!entryStatus.ok || typeof entryStatusBody.setup_required !== "boolean") {
+    throw new Error(`Live entry status check failed for ${persona}`);
+  }
+}
+console.log("Live two-person entry status checks passed.");
+
 try {
   const netlifyResponse = await fetch("https://secret-taste-quiz-b1ph.netlify.app/", {
     signal: AbortSignal.timeout(15000)
