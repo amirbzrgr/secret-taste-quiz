@@ -36,14 +36,13 @@ if (!html.includes('<label for="') || !html.includes("function fld(") || !html.i
   throw new Error("Shared form helpers must associate labels with controls");
 }
 
-const flexibleUsernameFields = (html.match(/minlength="2" maxlength="40"/g) || []).length;
-if (flexibleUsernameFields < 2 || !html.includes("اسم دلخواهت را بنویس")) {
-  throw new Error("Initial account setup and login must accept a user-chosen name");
+if (!html.includes('id="entrySelect"') || !html.includes('id="entryVerifyForm"') ||
+    !html.includes("کلمهٔ اختصاصی") || !html.includes('id="chooseAmir"') || !html.includes('id="chooseDiana"')) {
+  throw new Error("Phrase-only identity selection and entry form must be present");
 }
-
-const eightCharacterPasswordFields = (html.match(/minlength="8"/g) || []).length;
-if (eightCharacterPasswordFields < 4 || !html.includes("حداقل ۸ نویسه")) {
-  throw new Error("Account and recovery password fields must enforce the 8-character minimum in the UI");
+if (/id="entry(?:Login|Setup|Username|Password|Email)/.test(html) ||
+    html.includes("اسم دلخواهت را بنویس") || html.includes("رمزم رو فراموش کردم")) {
+  throw new Error("Legacy username/password setup and login UI must be removed");
 }
 
 if (/<a\b(?=[^>]*target="_blank")(?![^>]*rel="noopener noreferrer")[^>]*>/i.test(html)) {
