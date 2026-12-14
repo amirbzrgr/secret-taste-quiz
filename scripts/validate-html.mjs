@@ -36,6 +36,11 @@ if (!html.includes('<label for="') || !html.includes("function fld(") || !html.i
   throw new Error("Shared form helpers must associate labels with controls");
 }
 
+const strictPasswordFields = (html.match(/minlength="12"/g) || []).length;
+if (strictPasswordFields < 4 || !html.includes("حداقل ۱۲ کاراکتر")) {
+  throw new Error("All account and recovery password fields must enforce the 12-character minimum in the UI");
+}
+
 if (/<a\b(?=[^>]*target="_blank")(?![^>]*rel="noopener noreferrer")[^>]*>/i.test(html)) {
   throw new Error('External links opening a new tab must use rel="noopener noreferrer"');
 }
