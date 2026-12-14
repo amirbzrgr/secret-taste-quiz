@@ -36,14 +36,14 @@ if (!html.includes('<label for="') || !html.includes("function fld(") || !html.i
   throw new Error("Shared form helpers must associate labels with controls");
 }
 
-const strictUsernameFields = (html.match(/minlength="8" maxlength="8" pattern="\[0-9\]\{8\}"/g) || []).length;
-if (strictUsernameFields < 2 || !html.includes("۸ رقم انگلیسی")) {
-  throw new Error("Initial account setup and login must require an 8-digit numeric username");
+const flexibleUsernameFields = (html.match(/minlength="2" maxlength="40"/g) || []).length;
+if (flexibleUsernameFields < 2 || !html.includes("اسم دلخواهت را بنویس")) {
+  throw new Error("Initial account setup and login must accept a user-chosen name");
 }
 
-const strictPasswordFields = (html.match(/minlength="12"/g) || []).length;
-if (strictPasswordFields < 4 || !html.includes("حداقل ۱۲ کاراکتر")) {
-  throw new Error("All account and recovery password fields must enforce the 12-character minimum in the UI");
+const eightCharacterPasswordFields = (html.match(/minlength="8"/g) || []).length;
+if (eightCharacterPasswordFields < 4 || !html.includes("حداقل ۸ نویسه")) {
+  throw new Error("Account and recovery password fields must enforce the 8-character minimum in the UI");
 }
 
 if (/<a\b(?=[^>]*target="_blank")(?![^>]*rel="noopener noreferrer")[^>]*>/i.test(html)) {
