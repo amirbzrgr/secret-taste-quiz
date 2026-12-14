@@ -74,5 +74,5 @@ jobs:
             fi
             sleep 5
           done
-          echo "::warning::Netlify deploy hook ran, but live verification did not find the new entry HTML and CSP. details: new_entry_html=$html_ready content_security_policy=$csp_ready"
-          exit 0
+          echo "::error::Netlify deploy hook ran, but live verification did not find the new entry HTML and CSP. details: new_entry_html=$html_ready content_security_policy=$csp_ready"
+          exit 1
